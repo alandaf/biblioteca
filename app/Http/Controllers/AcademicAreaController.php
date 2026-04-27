@@ -12,6 +12,9 @@ class AcademicAreaController extends Controller
      */
     public function index()
     {
+        if (\App\Models\SiteSetting::getValue('enable_digital_repository', '1') === '0') {
+            abort(404);
+        }
         $areas = AcademicArea::orderBy('order')->orderBy('name')->get();
         return view('academic.index', compact('areas'));
     }
@@ -21,6 +24,9 @@ class AcademicAreaController extends Controller
      */
     public function show(AcademicArea $academicArea)
     {
+        if (\App\Models\SiteSetting::getValue('enable_digital_repository', '1') === '0') {
+            abort(404);
+        }
         return view('academic.show', [
             'area' => $academicArea
         ]);

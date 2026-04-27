@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight uppercase tracking-widest">⚙️ GESTIONAR APOYO ACADÉMICO DIGITAL</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight uppercase tracking-widest">⚙️ GESTIONAR REPOSITORIO DIGITAL</h2>
             <a href="{{ route('academic.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black py-2.5 px-6 rounded-xl shadow-lg shadow-indigo-100 uppercase text-[10px] tracking-widest transition transform hover:scale-105">
                 + Nueva Área
             </a>

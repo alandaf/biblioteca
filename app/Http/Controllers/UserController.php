@@ -39,13 +39,19 @@ class UserController extends Controller
             'position' => 'nullable|string|max:100',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
             'position' => $request->position,
         ]);
+
+        // Sincronizar con Lectores para que aparezca en préstamos
+        \App\Models\Reader::updateOrCreate(
+            ['email' => $user->email],
+            ['name' => $user->name]
+        );
 
         return redirect()->route('users.index')
             ->with('success', "Usuario {$request->name} registrado correctamente.");
@@ -89,6 +95,12 @@ class UserController extends Controller
         }
 
         $user->update($data);
+
+        // Actualizar también en la tabla de lectores si existe
+        \App\Models\Reader::where('email', $user->email)->update([
+            'name' => $user->name,
+            'email' => $user->email
+        ]);
 
         return redirect()->route('users.index')
             ->with('success', "Datos de {$user->name} actualizados.");

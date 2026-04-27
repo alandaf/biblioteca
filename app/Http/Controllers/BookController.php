@@ -58,18 +58,43 @@ class BookController extends Controller
         $validated = $request->validate([
             'registration_number' => 'required|string|unique:books,registration_number',
             'title' => 'required|string|max:255',
-            'author_id' => 'required|exists:authors,id',
+            'author_id' => 'nullable|exists:authors,id',
+            'new_author' => 'nullable|string|max:255',
+            'category_id' => 'nullable|exists:categories,id',
+            'new_category' => 'nullable|string|max:255',
             'isbn' => 'nullable|string',
             'published_at' => 'nullable|string',
             'dewey_code' => 'nullable|string',
-            'category_id' => 'nullable|exists:categories,id',
             'type' => 'required|in:physical,digital,both',
             'digital_file' => 'nullable|file|mimes:pdf|max:40960',
             'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
-        // Capturar todos los campos dinámicos
+        // Manejar Autor Nuevo
+        $authorId = $request->author_id;
+        if (empty($authorId) && $request->filled('new_author')) {
+            $author = Author::firstOrCreate(['name' => trim($request->new_author)]);
+            $authorId = $author->id;
+        }
+
+        // Manejar Categoría Nueva
+        $categoryId = $request->category_id;
+        if (empty($categoryId) && $request->filled('new_category')) {
+            $category = \App\Models\Category::firstOrCreate(['name' => trim($request->new_category)]);
+            $categoryId = $category->id;
+        }
+
+        // Si después de intentar crear/buscar aún no hay autor o categoría (y son requeridos)
+        if (empty($authorId)) {
+            return back()->withErrors(['author_id' => 'Debe seleccionar un autor o ingresar uno nuevo.'])->withInput();
+        }
+        if (empty($categoryId)) {
+            return back()->withErrors(['category_id' => 'Debe seleccionar una categoría o ingresar una nueva.'])->withInput();
+        }
+
         $data = $request->all();
+        $data['author_id'] = $authorId;
+        $data['category_id'] = $categoryId;
         $data['has_copyright'] = $request->has('has_copyright');
 
         if ($request->hasFile('digital_file')) {
@@ -82,8 +107,22 @@ class BookController extends Controller
 
         $book = Book::create($data);
 
-        if ($request->has('tags')) {
-            $book->tags()->sync($request->tags);
+        // Manejar Etiquetas (Tags) desde JSON
+        if ($request->filled('tags_json')) {
+            $tagsData = json_decode($request->tags_json, true);
+            $tagIds = [];
+            if (is_array($tagsData)) {
+                foreach ($tagsData as $tagItem) {
+                    if (isset($tagItem['id']) && strpos((string)$tagItem['id'], 'NEW:') === 0) {
+                        $newTagName = substr($tagItem['id'], 4);
+                        $tag = Tag::firstOrCreate(['name' => trim($newTagName)]);
+                        $tagIds[] = $tag->id;
+                    } elseif (isset($tagItem['id'])) {
+                        $tagIds[] = $tagItem['id'];
+                    }
+                }
+            }
+            $book->tags()->sync($tagIds);
         }
 
         return redirect()->route('books.index')->with('success', 'Libro registrado con éxito.');
@@ -117,12 +156,30 @@ class BookController extends Controller
         $validated = $request->validate([
             'registration_number' => 'required|string|unique:books,registration_number,' . $book->id,
             'title' => 'required|string|max:255',
-            'author_id' => 'required|exists:authors,id',
+            'author_id' => 'nullable|exists:authors,id',
+            'new_author' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
+            'new_category' => 'nullable|string|max:255',
             'type' => 'required|in:physical,digital,both',
         ]);
 
+        // Manejar Autor Nuevo
+        $authorId = $request->author_id;
+        if (empty($authorId) && $request->filled('new_author')) {
+            $author = Author::firstOrCreate(['name' => trim($request->new_author)]);
+            $authorId = $author->id;
+        }
+
+        // Manejar Categoría Nueva
+        $categoryId = $request->category_id;
+        if (empty($categoryId) && $request->filled('new_category')) {
+            $category = \App\Models\Category::firstOrCreate(['name' => trim($request->new_category)]);
+            $categoryId = $category->id;
+        }
+
         $data = $request->all();
+        if ($authorId) $data['author_id'] = $authorId;
+        if ($categoryId) $data['category_id'] = $categoryId;
         $data['has_copyright'] = $request->has('has_copyright');
 
         if ($request->hasFile('digital_file')) {
@@ -135,8 +192,22 @@ class BookController extends Controller
 
         $book->update($data);
 
-        if ($request->has('tags')) {
-            $book->tags()->sync($request->tags);
+        // Manejar Etiquetas (Tags) desde JSON
+        if ($request->filled('tags_json')) {
+            $tagsData = json_decode($request->tags_json, true);
+            $tagIds = [];
+            if (is_array($tagsData)) {
+                foreach ($tagsData as $tagItem) {
+                    if (isset($tagItem['id']) && strpos((string)$tagItem['id'], 'NEW:') === 0) {
+                        $newTagName = substr($tagItem['id'], 4);
+                        $tag = Tag::firstOrCreate(['name' => trim($newTagName)]);
+                        $tagIds[] = $tag->id;
+                    } elseif (isset($tagItem['id'])) {
+                        $tagIds[] = $tagItem['id'];
+                    }
+                }
+            }
+            $book->tags()->sync($tagIds);
         }
 
         return redirect()->route('books.index')->with('success', 'Libro actualizado con éxito.');
@@ -151,11 +222,53 @@ class BookController extends Controller
         return redirect()->route('books.index')->with('success', 'Libro eliminado del catálogo.');
     }
 
+    public function generateLabel(Book $book)
+    {
+        $book->load('author');
+        return view('books.label', compact('book'));
+    }
+
+    public function bulkLabels(Request $request)
+    {
+        $ids = $request->input('book_ids');
+        if (!$ids) {
+            return back()->with('error', 'Debes seleccionar al menos un libro.');
+        }
+
+        $books = Book::with('author')->whereIn('id', $ids)->get();
+        return view('books.bulk-labels', compact('books'));
+    }
+
     public function read(Book $book)
     {
         if (!$book->file_path) {
             abort(404, 'Archivo no encontrado');
         }
         return view('books.read', compact('book'));
+    }
+
+    public function stream(Book $book)
+    {
+        if (!$book->file_path || !\Illuminate\Support\Facades\Storage::disk('public')->exists($book->file_path)) {
+            abort(404, 'Archivo físico no encontrado en el servidor.');
+        }
+
+        $path = \Illuminate\Support\Facades\Storage::disk('public')->path($book->file_path);
+        
+        return response()->file($path, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $book->title . '.pdf"'
+        ]);
+    }
+
+    public function cover(Book $book)
+    {
+        if (!$book->cover_image || !\Illuminate\Support\Facades\Storage::disk('public')->exists($book->cover_image)) {
+            // Si no hay imagen, podríamos devolver una imagen por defecto o 404
+            abort(404);
+        }
+
+        $path = \Illuminate\Support\Facades\Storage::disk('public')->path($book->cover_image);
+        return response()->file($path);
     }
 }

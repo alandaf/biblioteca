@@ -23,7 +23,9 @@ class User extends Authenticatable
         'password',
         'role',
         'google_id',
-        'position'
+        'position',
+        'theme_preference',
+        'high_contrast'
     ];
 
     public function isSuperAdmin(): bool
@@ -61,5 +63,6 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'high_contrast' => 'boolean',
     ];
 }

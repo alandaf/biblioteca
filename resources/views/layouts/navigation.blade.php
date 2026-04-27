@@ -24,9 +24,11 @@
                         {{ __('Colección') }}
                     </x-nav-link>
 
+                    @if(\App\Models\SiteSetting::getValue('enable_digital_repository', '1') !== '0')
                     <x-nav-link :href="route('academic.index')" :active="request()->routeIs('academic.*')" class="text-[10px] font-black uppercase tracking-widest">
-                        {{ __('Apoyo Académico Digital') }}
+                        {{ __('Repositorio Digital') }}
                     </x-nav-link>
+                    @endif
                     
                     @if(Auth::user()->isAdmin())
                         @if(Auth::user()->isSuperAdmin())
@@ -62,6 +64,7 @@
                     </x-slot>
 
                     <x-slot name="content">
+                        <x-dropdown-link :href="route('settings.index')">Configuración</x-dropdown-link>
                         <x-dropdown-link :href="route('profile.edit')">Perfil Personal</x-dropdown-link>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

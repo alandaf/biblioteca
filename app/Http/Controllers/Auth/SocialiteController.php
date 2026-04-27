@@ -54,6 +54,13 @@ class SocialiteController extends Controller
                 ]);
             }
 
+            // --- SINCRONIZACIÓN CON TABLA DE LECTORES ---
+            // Esto asegura que el usuario aparezca en la lista para préstamos
+            \App\Models\Reader::updateOrCreate(
+                ['email' => $user->email],
+                ['name' => $user->name]
+            );
+
             Auth::login($user);
 
             return redirect(RouteServiceProvider::HOME);

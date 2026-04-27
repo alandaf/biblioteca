@@ -58,4 +58,15 @@ class ReaderController extends Controller
         $reader->delete();
         return redirect()->route('readers.index')->with('success', 'Lector eliminado.');
     }
+    public function search(Request $request)
+    {
+        $q = $request->get('q');
+        $readers = Reader::where('name', 'like', "%$q%")
+            ->orWhere('email', 'like', "%$q%")
+            ->orWhere('id_card', 'like', "%$q%")
+            ->take(10)
+            ->get();
+
+        return response()->json($readers);
+    }
 }

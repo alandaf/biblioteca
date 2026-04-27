@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('books', function (Blueprint $table) {
-            $table->foreignId('category_id')->nullable()->after('author_id')->constrained()->nullOnDelete();
-        });
+        if (!Schema::hasColumn('books', 'category_id')) {
+            Schema::table('books', function (Blueprint $table) {
+                $table->foreignId('category_id')->nullable()->after('author_id')->constrained()->nullOnDelete();
+            });
+        }
     }
 
     /**

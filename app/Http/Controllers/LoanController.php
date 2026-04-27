@@ -8,17 +8,50 @@ use App\Models\Reader;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
+use Illuminate\Support\Facades\Mail;
+use App\Mail\OverdueLoanReminder;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\OverdueLoansExport;
+
 class LoanController extends Controller
 {
+    // ... notify ...
+
+    public function exportOverdue()
+    {
+        return Excel::download(new OverdueLoansExport, 'prestamos_vencidos_' . now()->format('d-m-Y') . '.xlsx');
+    }
+    // ... index, quickCreate, etc ...
+
+    public function notify(Loan $loan)
+    {
+        if (!$loan->reader->email) {
+            return back()->with('error', 'El lector no tiene un correo electrónico registrado.');
+        }
+
+        try {
+            Mail::to($loan->reader->email)->send(new OverdueLoanReminder($loan));
+            return back()->with('success', 'Se ha enviado un recordatorio por correo a ' . $loan->reader->name);
+        } catch (\Exception $e) {
+            return back()->with('error', 'Error al enviar el correo: ' . $e->getMessage());
+        }
+    }
     public function index()
     {
         $loans = Loan::with(['book', 'reader'])->latest()->paginate(15);
         return view('loans.index', compact('loans'));
     }
 
+    public function quickCreate(Book $book)
+    {
+        if ($book->status !== 'available') {
+            return redirect()->route('books.index')->with('error', 'Este libro no está disponible para préstamo.');
+        }
+        return view('loans.quick', compact('book'));
+    }
+
     public function create()
     {
-        // Solo libros disponibles
         $books = Book::where('status', 'available')->get();
         $readers = Reader::all();
         return view('loans.create', compact('books', 'readers'));
