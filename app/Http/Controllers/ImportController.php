@@ -16,6 +16,8 @@ class ImportController extends Controller
 
     public function store(Request $request)
     {
+        @set_time_limit(300);
+
         $request->validate([
             'import_file' => 'required|file|mimes:xlsx,csv,txt',
             'import_type' => 'required|string|in:books,loans',
@@ -36,9 +38,21 @@ class ImportController extends Controller
         }
     }
 
-    public function downloadSample()
+    public function downloadSample(Request $request)
     {
-        // Simplificado para el nuevo formato
-        return response()->download(public_path('samples/biblioteca_base.xlsx'), 'plantilla_biblioteca.xlsx');
+        if ($request->query('type') === 'loans') {
+            $filePath = public_path('samples/plantilla_prestamos.csv');
+            if (file_exists($filePath)) {
+                return response()->download($filePath, 'plantilla_prestamos.csv');
+            }
+        }
+
+        // Carga por defecto: libros
+        $filePath = public_path('samples/biblioteca_base.xlsx');
+        if (file_exists($filePath)) {
+            return response()->download($filePath, 'plantilla_biblioteca.xlsx');
+        }
+
+        return back()->with('error', 'El archivo de plantilla no se encuentra disponible.');
     }
 }

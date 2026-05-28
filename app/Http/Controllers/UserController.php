@@ -118,4 +118,43 @@ class UserController extends Controller
         $user->delete();
         return back()->with('success', "Usuario eliminado correctamente.");
     }
+
+    /**
+     * Mostrar formulario para carga masiva de personal.
+     */
+    public function importForm()
+    {
+        return view('users.import');
+    }
+
+    /**
+     * Importar planilla de personal.
+     */
+    public function import(Request $request)
+    {
+        @set_time_limit(300);
+
+        $request->validate([
+            'import_file' => 'required|file|mimes:xlsx,csv,txt',
+        ]);
+
+        try {
+            \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\UsersImport, $request->file('import_file'));
+            return redirect()->route('users.index')->with('success', 'Personal cargado de forma masiva correctamente.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Error al importar personal: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Descargar planilla de ejemplo para carga masiva de personal.
+     */
+    public function downloadSample()
+    {
+        $filePath = public_path('samples/plantilla_personal.csv');
+        if (file_exists($filePath)) {
+            return response()->download($filePath, 'plantilla_personal.csv');
+        }
+        return back()->with('error', 'El archivo de plantilla no se encuentra disponible.');
+    }
 }

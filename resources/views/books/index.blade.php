@@ -56,7 +56,7 @@
                 </form>
             </div>
 
-            <!-- FORMULARIO DE ACCIONES EN MASA -->
+            <!-- FORMULARIO DE ACCIONES EN MASA (Ahora fuera de la tabla para evitar anidamiento) -->
             <form action="{{ route('books.bulk-labels') }}" method="POST" target="_blank" id="bulkForm">
                 @csrf
                 <div class="mb-4 flex justify-between items-center bg-indigo-900 p-4 rounded-2xl shadow-lg hidden" id="bulkActions">
@@ -68,120 +68,114 @@
                         🖨️ Generar Etiquetas en Masa
                     </button>
                 </div>
+            </form>
 
-                <div class="bg-white overflow-hidden shadow-xl sm:rounded-xl border border-gray-100">
-                    <div class="overflow-x-auto overflow-y-hidden">
-                        <table class="w-full divide-y divide-gray-200 text-left table-fixed">
+            <div class="bg-white overflow-hidden shadow-xl sm:rounded-xl border border-gray-100">
+                <div class="overflow-x-auto">
+                        <table id="books-table" class="min-w-full divide-y divide-gray-200 text-left">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="w-10 px-4 py-3 text-center">
-                                        <input type="checkbox" id="selectAll" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                    <th class="px-2 py-4 text-center" style="width: 30px;">
+                                        <input type="checkbox" id="selectAll" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
                                     </th>
-                                    <th class="w-20 px-4 py-3 text-[10px] font-black text-indigo-900 uppercase tracking-wider">REG.</th>
-                                    <th class="w-72 px-4 py-3 text-[10px] font-black text-indigo-900 uppercase tracking-wider">TÍTULO / ISBN</th>
-                                    <th class="w-48 px-4 py-3 text-[10px] font-black text-indigo-900 uppercase tracking-wider">AUTOR</th>
-                                    <th class="w-56 px-4 py-3 text-[10px] font-black text-indigo-900 uppercase tracking-wider">MATERIAS</th>
-                                    <th class="w-32 px-4 py-3 text-[10px] font-black text-indigo-900 uppercase tracking-wider">COLECCIÓN</th>
-                                    <th class="w-32 px-4 py-3 text-[10px] font-black text-indigo-900 uppercase tracking-wider">FORMATO</th>
-                                    <th class="w-32 px-4 py-3 text-[10px] font-black text-indigo-900 uppercase tracking-wider">EDITOR / AÑO</th>
-                                    <th class="w-24 px-4 py-3 text-center text-[10px] font-black text-indigo-900 uppercase tracking-wider">CLASIF.</th>
-                                    <th class="w-28 px-4 py-3 text-center text-[10px] font-black text-indigo-900 uppercase tracking-wider">ESTADO</th>
-                                    @if(Auth::user()->isAdmin())
-                                        <th class="w-24 px-4 py-3 text-right text-[10px] font-black text-indigo-900 uppercase tracking-wider">ACCIONES</th>
-                                    @endif
+                                    <th class="px-2 py-4 text-[9px] font-black text-indigo-400 uppercase tracking-widest">REG.</th>
+                                    <th class="px-2 py-4 text-[9px] font-black text-indigo-400 uppercase tracking-widest">TÍTULO / ISBN</th>
+                                    <th class="px-2 py-4 text-[9px] font-black text-indigo-400 uppercase tracking-widest">AUTOR</th>
+                                    <th class="px-2 py-4 text-[9px] font-black text-indigo-400 uppercase tracking-widest">MATERIAS</th>
+                                    <th class="px-2 py-4 text-[9px] font-black text-indigo-400 uppercase tracking-widest">COLECCIÓN</th>
+                                    <th class="px-2 py-4 text-[9px] font-black text-indigo-400 uppercase tracking-widest">FORMATO</th>
+                                    <th class="px-2 py-4 text-[9px] font-black text-indigo-400 uppercase tracking-widest">EDITOR / AÑO</th>
+                                    <th class="px-2 py-4 text-center text-[9px] font-black text-indigo-400 uppercase tracking-widest">CLASIF.</th>
+                                    <th class="px-2 py-4 text-center text-[9px] font-black text-indigo-400 uppercase tracking-widest">ESTADO</th>
+                                    <th class="px-2 py-4 text-right text-[9px] font-black text-indigo-400 uppercase tracking-widest">ACCIONES</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-100">
                                 @forelse($books as $book)
                                     <tr class="hover:bg-indigo-50/20 transition duration-150">
                                         <td class="px-4 py-3 text-center">
-                                            <input type="checkbox" name="book_ids[]" value="{{ $book->id }}" class="book-checkbox rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                            <input type="checkbox" name="book_ids[]" value="{{ $book->id }}" form="bulkForm" class="book-checkbox rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
                                         </td>
-                                        <td class="px-4 py-3 whitespace-nowrap">
-                                            <div class="text-[10px] font-black text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100 inline-block">
+                                        <td class="px-2 py-4 text-center">
+                                            <div class="inline-flex items-center justify-center px-2 py-1 bg-blue-50 text-blue-600 rounded text-[9px] font-bold border border-blue-100 font-mono">
                                                 {{ $book->registration_number }}
                                             </div>
                                         </td>
-                                        <td class="px-4 py-3">
-                                            <div class="flex flex-col">
-                                                <div class="text-[11px] font-black text-gray-900 uppercase tracking-tight leading-tight break-words">{{ $book->title }}</div>
-                                                <div class="text-[8px] font-mono text-gray-400 mt-0.5 tracking-tighter">ISBN: {{ $book->isbn ?: 'N/A' }}</div>
+                                        <td class="px-2 py-4">
+                                            <div class="flex flex-col max-w-[200px]">
+                                                <div class="text-[10px] font-bold text-gray-800 uppercase leading-tight">{{ $book->title }}</div>
+                                                <div class="text-[8px] text-gray-400 mt-0.5">ISBN: {{ $book->isbn ?: 'N/A' }}</div>
                                             </div>
                                         </td>
-                                        <td class="px-4 py-3">
-                                            <div class="text-[10px] font-bold text-gray-700 tracking-tight leading-tight break-words">{{ $book->author->name }}</div>
+                                        <td class="px-2 py-4">
+                                            <div class="text-[9px] text-gray-600 font-medium whitespace-nowrap">{{ $book->author->name }}</div>
                                         </td>
-                                        <td class="px-4 py-3">
-                                            <div class="flex flex-wrap gap-1">
+                                        <td class="px-2 py-4">
+                                            <div class="flex flex-wrap gap-1 max-w-[120px]">
                                                 @forelse($book->tags as $tag)
-                                                    <span class="px-1.5 py-0.5 bg-gray-50 text-gray-500 rounded text-[7px] font-black uppercase tracking-tighter border border-gray-100 whitespace-nowrap">
+                                                    <span class="px-1 py-0.5 bg-gray-50 text-gray-400 rounded text-[7px] font-bold uppercase border border-gray-100">
                                                         {{ $tag->name }}
                                                     </span>
                                                 @empty
-                                                    <span class="text-[9px] text-gray-300 italic">---</span>
+                                                    <span class="text-[8px] text-gray-300">---</span>
                                                 @endforelse
                                             </div>
                                         </td>
-                                        <td class="px-4 py-3">
-                                            <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest leading-tight whitespace-normal">{{ $book->collection_type ?: 'General' }}</div>
+                                        <td class="px-2 py-4">
+                                            <div class="text-[9px] text-gray-500 uppercase font-medium">{{ $book->collection_type ?: 'GENERAL' }}</div>
                                         </td>
-                                        <td class="px-4 py-3 whitespace-nowrap">
+                                        <td class="px-2 py-4">
                                             <div class="flex flex-col gap-1">
                                                 @if($book->type == 'digital' || $book->type == 'both')
-                                                    <a href="{{ route('books.read', $book) }}" class="inline-flex items-center justify-center gap-1 px-2 py-1 bg-indigo-600 text-white rounded text-[8px] font-black uppercase tracking-widest hover:bg-indigo-700 transition" title="Leer">
-                                                        Leer Digital
+                                                    <a href="{{ route('books.read', $book) }}" class="inline-flex items-center justify-center px-2 py-1 bg-indigo-600 text-white rounded text-[8px] font-black uppercase hover:bg-indigo-700 transition shadow-sm">
+                                                        LEER DIGITAL
                                                     </a>
                                                 @endif
-                                                <span class="text-[8px] font-black text-gray-400 uppercase tracking-tighter">
-                                                    {{ $book->type == 'physical' ? 'Físico' : ($book->type == 'digital' ? 'Digital' : 'Mixto') }}
+                                                <span class="text-[7px] font-bold text-gray-400 uppercase text-center">
+                                                    {{ $book->type == 'physical' ? 'FÍSICO' : ($book->type == 'digital' ? 'DIGITAL' : 'MIXTO') }}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td class="px-4 py-3">
-                                            <div class="text-[9px] font-bold text-gray-700 uppercase tracking-tighter leading-tight break-words">{{ $book->publisher ?: '---' }}</div>
-                                            <div class="text-[9px] font-semibold text-gray-400">{{ $book->published_at ?: '---' }}</div>
+                                        <td class="px-2 py-4">
+                                            <div class="text-[9px] text-gray-700 uppercase leading-tight">{{ $book->publisher ?: '---' }}</div>
+                                            <div class="text-[9px] text-gray-400">{{ $book->published_at ?: '---' }}</div>
                                         </td>
-                                        <td class="px-4 py-3 text-center">
-                                            <div class="text-[9px] font-black bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded border border-amber-100 inline-block font-mono">
+                                        <td class="px-2 py-4 text-center">
+                                            <div class="inline-block px-2 py-1 bg-amber-50 text-amber-700 rounded text-[9px] font-bold border border-amber-100 font-mono">
                                                 {{ $book->dewey_code ?: '---' }}
                                             </div>
                                         </td>
-                                        <td class="px-4 py-3 text-center">
+                                        <td class="px-2 py-4 text-center">
                                             @php
                                                 $statusColors = [
-                                                    'available' => 'bg-emerald-50 text-emerald-600 border-emerald-100',
-                                                    'borrowed' => 'bg-amber-50 text-amber-600 border-amber-100',
-                                                    'lost' => 'bg-rose-50 text-rose-600 border-rose-100'
+                                                    'available' => 'bg-emerald-50 text-emerald-500 border-emerald-100',
+                                                    'borrowed' => 'bg-amber-50 text-amber-500 border-amber-100',
+                                                    'lost' => 'bg-rose-50 text-rose-500 border-rose-100'
                                                 ];
-                                                $statusNames = ['available' => 'En estante', 'borrowed' => 'Prestado', 'lost' => 'Extraviado'];
+                                                $statusNames = ['available' => 'EN ESTANTE', 'borrowed' => 'PRESTADO', 'lost' => 'EXTRAVIADO'];
                                             @endphp
-                                            <span class="px-2 py-0.5 rounded-full text-[7px] font-black uppercase tracking-widest border {{ $statusColors[$book->status] }}">
+                                            <span class="px-2 py-1 rounded-md text-[8px] font-black border {{ $statusColors[$book->status] }}">
                                                 {{ $statusNames[$book->status] }}
                                             </span>
                                         </td>
-                                        @if(Auth::user()->isAdmin())
-                                        <td class="px-4 py-3 text-right">
-                                            <div class="flex justify-end gap-1">
-                                                @if($book->status == 'available')
-                                                    <a href="{{ route('loans.quick', $book) }}" class="p-1 text-emerald-500 hover:text-emerald-600 transition" title="Préstamo Express">
-                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                        <td class="px-2 py-4 text-right">
+                                            <div class="flex justify-end items-center gap-2">
+                                                @if($book->status == 'available' && $book->type != 'digital')
+                                                    <a href="{{ route('loans.quick', $book) }}" class="text-emerald-400 hover:text-emerald-600 transition" title="Préstamo Express">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                                                     </a>
                                                 @endif
-                                                <a href="{{ route('books.label', $book) }}" target="_blank" class="p-1 text-amber-500 hover:text-amber-600 transition" title="Generar Etiqueta QR">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                                                <a href="{{ route('books.label', $book) }}" target="_blank" class="text-amber-400 hover:text-amber-600 transition" title="Etiqueta Individual">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
                                                 </a>
-                                                <a href="{{ route('books.edit', $book) }}" class="p-1 text-indigo-400 hover:text-indigo-600 transition" title="Editar">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                                <a href="{{ route('books.edit', $book) }}" class="text-blue-400 hover:text-blue-600 transition" title="Editar">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                                 </a>
-                                                <form action="{{ route('books.destroy', $book) }}" method="POST" onsubmit="return confirm('¿Eliminar?')">
-                                                    @csrf @method('DELETE')
-                                                    <button type="submit" class="p-1 text-rose-300 hover:text-rose-500 transition">
-                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                                    </button>
-                                                </form>
+                                                <button type="button" onclick="deleteBook('{{ route('books.destroy', $book) }}')" class="text-rose-400 hover:text-rose-600 transition" title="Eliminar">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                                </button>
                                             </div>
                                         </td>
-                                        @endif
                                     </tr>
                                 @empty
                                     <tr>
@@ -199,45 +193,155 @@
                         </table>
                     </div>
 
-                    @if($books->hasPages())
-                        <div class="px-4 py-3 bg-gray-50 border-t border-gray-100">
-                            {{ $books->links() }}
-                        </div>
-                    @endif
+                    {{-- Pagination removed for DataTables --}}
                 </div>
+            </div>
+            
+            <!-- Formulario oculto para eliminación -->
+            <form id="delete-form" action="" method="POST" style="display: none;">
+                @csrf
+                @method('DELETE')
             </form>
         </div>
     </div>
 
+
     @push('scripts')
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+
+    <style>
+        /* Estilos Premium para DataTables */
+        .dataTables_wrapper .dataTables_filter { 
+            margin-bottom: 1.5rem;
+            float: left !important;
+            text-align: left !important;
+        }
+        .dataTables_wrapper .dataTables_filter label {
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #4f46e5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            border: 2px solid #f3f4f6;
+            border-radius: 12px;
+            padding: 8px 16px;
+            outline: none;
+            transition: all 0.3s;
+            font-size: 12px;
+            font-weight: 600;
+            width: 300px;
+            background-color: #f9fafb;
+        }
+        .dataTables_wrapper .dataTables_filter input:focus {
+            border-color: #4f46e5;
+            background-color: white;
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.1);
+        }
+        table.dataTable thead th {
+            border-bottom: 2px solid #f3f4f6 !important;
+            background-color: #f9fafb;
+            padding: 12px 15px !important;
+            vertical-align: middle;
+        }
+        /* Personalización de la barra de desplazamiento */
+        .dataTables_scrollBody::-webkit-scrollbar {
+            height: 8px;
+        }
+        .dataTables_scrollBody::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .dataTables_scrollBody::-webkit-scrollbar-thumb {
+            background: #c7d2fe;
+            border-radius: 10px;
+        }
+        .dataTables_scrollBody::-webkit-scrollbar-thumb:hover {
+            background: #818cf8;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: #4f46e5 !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 0.5rem !important;
+            font-size: 0.75rem;
+        }
+        .dataTables_info { 
+            font-size: 10px; 
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #9ca3af; 
+            padding-top: 1.5rem !important;
+        }
+    </style>
+
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const selectAll = document.getElementById('selectAll');
-            const checkboxes = document.querySelectorAll('.book-checkbox');
-            const bulkActions = document.getElementById('bulkActions');
-            const selectedCount = document.getElementById('selectedCount');
+        $(document).ready(function() {
+            // Inicializar DataTable
+            const table = $('#books-table').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json"
+                },
+                "paging": false,
+                "responsive": false, 
+                "scrollX": true, 
+                "autoWidth": false,
+                "dom": '<"flex flex-wrap justify-between items-center p-4"f>rt<"flex flex-wrap justify-between items-center p-4"i>',
+                "columnDefs": [
+                    { "orderable": false, "targets": [0, 10] } 
+                ]
+            });
+
+            // Lógica de Selección en Masa (Etiquetas) compatible con DataTables
+            const bulkActions = $('#bulkActions');
+            const selectedCount = $('#selectedCount');
 
             const updateBulkActions = () => {
-                const checked = document.querySelectorAll('.book-checkbox:checked');
-                selectedCount.innerText = checked.length;
+                const checked = $('.book-checkbox:checked').length;
+                selectedCount.text(checked);
                 
-                if (checked.length > 0) {
-                    bulkActions.classList.remove('hidden');
-                    bulkActions.classList.add('flex');
+                if (checked > 0) {
+                    bulkActions.removeClass('hidden').addClass('flex');
                 } else {
-                    bulkActions.classList.add('hidden');
-                    bulkActions.classList.remove('flex');
+                    bulkActions.addClass('hidden').removeClass('flex');
                 }
             };
 
-            selectAll.onchange = () => {
-                checkboxes.forEach(cb => cb.checked = selectAll.checked);
+            // Event Delegation para checkboxes (necesario por la paginación de DataTable)
+            $('#books-table').on('change', '.book-checkbox', function() {
                 updateBulkActions();
-            };
-
-            checkboxes.forEach(cb => {
-                cb.onchange = updateBulkActions;
             });
+
+            $('#selectAll').on('change', function() {
+                const isChecked = $(this).is(':checked');
+                // Seleccionar solo los visibles en la página actual o todos? 
+                // Usualmente todos los de la página actual es lo esperado.
+                table.rows({ page: 'current' }).nodes().to$().find('.book-checkbox').prop('checked', isChecked);
+                updateBulkActions();
+            });
+
+            // Re-chequear al cambiar de página
+            table.on('draw', function() {
+                updateBulkActions();
+            });
+
+            // Función para manejar eliminación sin anidar formularios
+            window.deleteBook = function(url) {
+                if (confirm('¿Estás seguro de que deseas eliminar este libro del catálogo?')) {
+                    const form = $('#delete-form');
+                    form.attr('action', url);
+                    form.submit();
+                }
+            };
         });
     </script>
     @endpush

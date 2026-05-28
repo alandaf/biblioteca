@@ -38,12 +38,20 @@ class LoanController extends Controller
     }
     public function index()
     {
-        $loans = Loan::with(['book', 'reader'])->latest()->paginate(15);
+        // Filtrar para que solo se vean préstamos de libros que NO sean exclusivamente digitales
+        $loans = Loan::whereHas('book', function($q) {
+            $q->where('type', '!=', 'digital');
+        })->with(['book', 'reader'])->latest()->get();
+        
         return view('loans.index', compact('loans'));
     }
 
     public function quickCreate(Book $book)
     {
+        if ($book->type === 'digital') {
+            return redirect()->route('books.index')->with('error', 'Los libros digitales no requieren registro de préstamo.');
+        }
+        
         if ($book->status !== 'available') {
             return redirect()->route('books.index')->with('error', 'Este libro no está disponible para préstamo.');
         }
@@ -52,7 +60,10 @@ class LoanController extends Controller
 
     public function create()
     {
-        $books = Book::where('status', 'available')->get();
+        // Solo libros Físicos o Mixtos que estén disponibles
+        $books = Book::where('type', '!=', 'digital')
+                    ->where('status', 'available')
+                    ->get();
         $readers = Reader::all();
         return view('loans.create', compact('books', 'readers'));
     }
@@ -68,6 +79,10 @@ class LoanController extends Controller
 
         $book = Book::findOrFail($validated['book_id']);
         
+        if ($book->type === 'digital') {
+            return back()->with('error', 'No se pueden realizar préstamos de libros digitales.');
+        }
+
         if ($book->status !== 'available') {
             return back()->with('error', 'Este libro no está disponible para préstamo.');
         }

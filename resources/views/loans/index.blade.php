@@ -2,16 +2,21 @@
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight uppercase tracking-widest">📖 CONTROL DE PRÉSTAMOS</h2>
-            <a href="{{ route('loans.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black py-2 px-6 rounded-lg shadow-lg text-xs tracking-widest transition duration-300">
-                + NUEVO PRÉSTAMO
-            </a>
+            <div class="flex gap-3">
+                <a href="{{ route('import.sample', ['type' => 'loans']) }}" class="bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 font-black py-2 px-6 rounded-lg shadow-sm text-xs tracking-widest transition duration-300 flex items-center gap-1">
+                    📥 PLANTILLA PRÉSTAMOS (.CSV)
+                </a>
+                <a href="{{ route('loans.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black py-2 px-6 rounded-lg shadow-lg text-xs tracking-widest transition duration-300">
+                    + NUEVO PRÉSTAMO
+                </a>
+            </div>
         </div>
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-2xl sm:rounded-2xl border border-gray-100">
-                <table class="min-w-full divide-y divide-gray-200">
+                <table id="loans-table" class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">Libro</th>
@@ -72,10 +77,72 @@
                         @endforeach
                     </tbody>
                 </table>
-                <div class="px-6 py-4 bg-gray-50 border-t border-gray-100">
+                {{-- Pagination removed for DataTables --}}
+                {{-- <div class="px-6 py-4 bg-gray-50 border-t border-gray-100">
                     {{ $loans->links() }}
-                </div>
+                </div> --}}
             </div>
         </div>
     </div>
+
+    @push('scripts')
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    
+    <style>
+        /* Estilos Premium para DataTables */
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 0.5rem 1rem;
+            margin-bottom: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .dataTables_wrapper .dataTables_filter input:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+        }
+        .dataTables_wrapper .dataTables_length select {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 0.25rem 2rem 0.25rem 0.75rem;
+        }
+        table.dataTable thead th {
+            border-bottom: 1px solid #f3f4f6 !important;
+            padding: 1rem 1.5rem !important;
+        }
+        table.dataTable td {
+            padding: 1rem 1.5rem !important;
+            border-bottom: 1px solid #f9fafb !important;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: #4f46e5 !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 0.5rem !important;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: #f3f4f6 !important;
+            border: none !important;
+            border-radius: 0.5rem !important;
+            color: #4f46e5 !important;
+        }
+    </style>
+
+    <script>
+        $(document).ready(function() {
+            $('#loans-table').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json"
+                },
+                "responsive": true,
+                "order": [[2, "desc"]], // Ordenar por fecha por defecto
+                "pageLength": 10,
+                "dom": '<"flex flex-wrap justify-between items-center p-4"lf>rt<"flex flex-wrap justify-between items-center p-4"ip>',
+            });
+        });
+    </script>
+    @endpush
 </x-app-layout>

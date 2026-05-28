@@ -11,7 +11,7 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-2xl sm:rounded-2xl border border-gray-100">
-                <table class="min-w-full divide-y divide-gray-200">
+                <table id="readers-table" class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">Nombre / ID</th>
@@ -53,10 +53,49 @@
                         @endforeach
                     </tbody>
                 </table>
-                <div class="px-6 py-4 bg-gray-50 border-t border-gray-100">
+                {{-- Pagination removed for DataTables --}}
+                {{-- <div class="px-6 py-4 bg-gray-50 border-t border-gray-100">
                     {{ $readers->links() }}
-                </div>
+                </div> --}}
             </div>
         </div>
     </div>
+
+    @push('scripts')
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    
+    <style>
+        /* Estilos Premium para DataTables */
+        .dataTables_wrapper .dataTables_filter { margin-bottom: 1.5rem; float: left !important; text-align: left !important; }
+        .dataTables_wrapper .dataTables_filter label {
+            font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #4f46e5;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            border: 2px solid #f3f4f6; border-radius: 12px; padding: 8px 16px; outline: none; transition: all 0.3s;
+            font-size: 12px; font-weight: 600; width: 300px; background-color: #f9fafb;
+        }
+        .dataTables_wrapper .dataTables_filter input:focus { border-color: #4f46e5; background-color: white; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.1); }
+        table.dataTable thead th { border-bottom: 2px solid #f3f4f6 !important; background-color: #f9fafb; padding: 12px 15px !important; }
+        .dataTables_info { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #9ca3af; padding-top: 1.5rem !important; }
+    </style>
+
+    <script>
+        $(document).ready(function() {
+            $('#readers-table').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json"
+                },
+                "paging": false,
+                "responsive": true,
+                "dom": '<"flex flex-wrap justify-between items-center p-4"f>rt<"flex flex-wrap justify-between items-center p-4"i>',
+                "columnDefs": [
+                    { "orderable": false, "targets": [3] } // No ordenar acciones
+                ]
+            });
+        });
+    </script>
+    @endpush
 </x-app-layout>

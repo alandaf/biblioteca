@@ -34,7 +34,7 @@ class BookController extends Controller
             });
         }
 
-        $books = $query->latest()->paginate(20)->withQueryString();
+        $books = $query->latest()->get();
         $tags = Tag::orderBy('name')->get();
         return view('books.index', compact('books', 'tags'));
     }
@@ -244,6 +244,14 @@ class BookController extends Controller
         if (!$book->file_path) {
             abort(404, 'Archivo no encontrado');
         }
+
+        // Registrar el acceso digital
+        \App\Models\DigitalView::create([
+            'user_id' => auth()->id(),
+            'book_id' => $book->id,
+            'ip_address' => request()->ip()
+        ]);
+
         return view('books.read', compact('book'));
     }
 

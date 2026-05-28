@@ -13,11 +13,21 @@
             @endif
 
             <div class="bg-white overflow-hidden shadow-2xl sm:rounded-2xl p-8 border border-gray-100">
-                <div class="mb-10">
-                    <h3 class="text-lg font-black text-indigo-900 uppercase tracking-tighter">Instrucciones de Importación</h3>
-                    <p class="mt-2 text-gray-600 text-sm leading-relaxed">
-                        Sube tus archivos de **Excel (.xlsx)** directamente. El sistema procesará automáticamente los autores, categorías y registros.
-                    </p>
+                <div class="mb-10 flex justify-between items-start flex-wrap gap-4">
+                    <div class="flex-1 min-w-[280px]">
+                        <h3 class="text-lg font-black text-indigo-900 uppercase tracking-tighter">Instrucciones de Importación</h3>
+                        <p class="mt-2 text-gray-600 text-sm leading-relaxed">
+                            Sube tus archivos de **Excel (.xlsx)** o **.csv** directamente. El sistema procesará automáticamente los autores, categorías, registros y préstamos.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <a href="{{ route('import.sample', ['type' => 'books']) }}" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black py-2.5 px-6 rounded-xl text-[10px] uppercase tracking-widest transition flex items-center gap-2 border border-indigo-100 shadow-sm">
+                            📥 Plantilla Libros (.xlsx)
+                        </a>
+                        <a href="{{ route('import.sample', ['type' => 'loans']) }}" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-black py-2.5 px-6 rounded-xl text-[10px] uppercase tracking-widest transition flex items-center gap-2 border border-blue-100 shadow-sm">
+                            📥 Plantilla Préstamos (.csv)
+                        </a>
+                    </div>
                 </div>
 
                 <form action="{{ route('import.store') }}" method="POST" enctype="multipart/form-data" class="space-y-8">

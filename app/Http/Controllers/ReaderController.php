@@ -9,7 +9,7 @@ class ReaderController extends Controller
 {
     public function index()
     {
-        $readers = Reader::latest()->paginate(10);
+        $readers = Reader::latest()->get();
         return view('readers.index', compact('readers'));
     }
 

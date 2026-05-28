@@ -29,9 +29,6 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AcademicAreaController;
 
-// --- AUTENTICACIÓN GOOGLE WORKSPACE ---
-Route::get('/auth/google/redirect', [App\Http\Controllers\Auth\SocialiteController::class, 'redirectToGoogle'])->name('auth.google.redirect');
-Route::get('/auth/google/callback', [App\Http\Controllers\Auth\SocialiteController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
@@ -78,6 +75,9 @@ Route::middleware('auth')->group(function () {
 
         // Gestión de Usuarios exclusivo para SuperAdmin
         Route::middleware(['superadmin'])->group(function () {
+            Route::get('users/import/sample', [UserController::class, 'downloadSample'])->name('users.import-sample');
+            Route::get('users/import', [UserController::class, 'importForm'])->name('users.import-form');
+            Route::post('users/import', [UserController::class, 'import'])->name('users.import');
             Route::resource('users', UserController::class);
         });
 

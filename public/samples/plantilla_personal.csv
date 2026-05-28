@@ -1,0 +1,4 @@
+Nombre,Email,Contraseña,Rol,Cargo
+Andres Landa,andres@example.com,admin123,librarian,Bibliotecario
+Juan Perez,juan@example.com,lector456,user,Alumno
+Maria Gomez,maria@example.com,,user,Docente
